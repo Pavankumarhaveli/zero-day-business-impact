@@ -1,42 +1,47 @@
-# What would make a supplier’s “fixed” claim sufficient?
+# Managed file transfer after a supplier reports a fix
 
-**Decision at 11:00 UTC · Card authorization · Fictional hosted service**
+A bank sends statement files through a provider. The provider says it has patched its platform. The incident lead needs two decisions. **Which routes are exposed now? What do we know about earlier access to customer files?**
 
-The supplier has released a corrected build. The customer needs to know whether that build serves every authorization request for its account, including traffic routed during maintenance.
+This fictional exercise uses one critical managed transfer service, one customer account and two provider-operated routes. All times are UTC on a single day. No supplier or incident described here is real.
 
-A product release notice and a deployment record answer different questions. The distinction matters even when the supplier is entirely correct.
+## Define what the supplier has asserted
 
-## Define the question before reading the claim
+Local bulletin **MFT-6** covers release 7.1.0 of the fictional ParcelLink service. The domain owner accepts release 7.2.0 as corrected for the stated platform. The customer’s service owner verifies that the normal and contingency routes are the complete set for account K8 in region West.
 
-The exercise covers account **C7** in region **East**. Card authorization is critical. The service owner confirms two configured paths for this account, Blue for normal operation and Green for maintenance. Both use the Gate component for authorization. The provider operates both. The customer has no direct host access.
+At 10:00 Supplier Assurance receives an authenticated statement that the provider has deployed 7.2.0. Its attached rollout record names only the normal route. The customer cannot inspect the provider’s hosts.
 
-Bulletin **K-4** applies to the fictional Gate component in release **14.1**. Domain review accepts **14.2** as corrected for this specific product and platform. This exercise uses an exact release comparison. No setting or other prerequisite is involved.
-
-| Evidence at 11:00 | What it proves | What it leaves open |
+| Evidence | What it supports | Remaining question |
 | --- | --- | --- |
-| V4 · Authenticated product statement | The supplier identifies 14.2 as fixed for K-4. | Whether the rollout reached both pools. |
-| D7 · Supplier support response | The supplier says the customer upgrade is complete and refers to V4. | No pool identities, effective times or independent rollout evidence. A copied reference adds no corroboration. |
-| A1 · Accepted independent deployment review | The reviewer ties all active Blue instances serving C7 in East to 14.2 for the assessment period. | Green is outside this review. |
-| S7 · Service owner’s routing record | Blue and Green are the complete set of routes for C7, including maintenance. | No evidence of Green’s active release. |
+| Product advisory | Release 7.2.0 addresses the stated condition. | Which release served K8 and when? |
+| Independent deployment review accepted at 10:00 | All normal-route instances for K8 run 7.2.0. | Which instances can serve the contingency route? |
+| Supplier support ticket quoting the rollout record | The provider repeats its assurance. | The ticket adds no independent coverage of contingency. |
 
-**Decision.** Blue is excluded for K-4. Green is unresolved. The service is unresolved even though its route list is complete. Open one urgent evidence request (P1) for Supplier Assurance at 11:00. Acknowledgement is due by 12:00 and first review by 15:00 under the lab policy. Local release engineering has no deployment to inspect.
+**At 10:00 the normal route is excluded and the contingency route is unresolved.** The service remains unresolved. Open a P1 evidence request with Supplier Assurance. Acknowledgement is due at 11:00 and review at 14:00. A local server team cannot verify a provider-operated instance.
 
-## Ask for evidence that can change the answer
+## Request the evidence that could change the decision
 
-> Please confirm which releases could serve account C7 in East through Green at 11:00 UTC, including any workers finishing earlier traffic. Identify the coverage period, any exceptions and the evidence used to verify the rollout. If deployment records cannot be shared, please identify the scope and date of an independent assessment that covers this route.
+> For account K8 in West, please identify the versions and deployment times for every instance eligible to handle contingency transfers, including workers draining older sessions. State the coverage interval, omitted pools and independent verification available. Please separate current rollout evidence from your review of earlier access, including the period before verified coverage began.
 
-The reviewer must be authorized for this account and fact. A technical record could be reviewed in place. The exercise does not require the supplier to release other customers’ records or disclose infrastructure identifiers publicly.
+A scoped review in the provider’s environment may supply the evidence. The customer does not need the infrastructure details of other tenants. The reviewer must be authorized to attest to the relevant facts.
 
-## Evaluate three possible replies
+## Keep the investigation separate
 
-Start each variant at 11:00. A1 and S7 remain valid through 11:20, when one of the replies below arrives. Where a review is accepted, it covers all relevant instances and establishes continuity from 11:00 through the current assessment. The live response and the reconstruction are recorded separately.
+At 10:05 incident duty first receives and accepts verified evidence of an unauthorized read of a file for K8 at 09:42. No evidence links the read to this advisory. The file’s contents, onward disclosure and customer consequences have not yet been established.
 
-| Reply | Current decision | Work that follows |
-| --- | --- | --- |
-| A dashboard repeats D7 without another source. | Green and the service remain unresolved. | Keep the original request and both deadlines. |
-| An authorized independent review covers every Green instance and confirms 14.2. | Both routes are excluded for K-4 in the verified period. | Close the evidence request. Reassess on a route, release or validity change. |
-| The review verifies one running 14.1 worker on the configured Green path for C7. | The service has an affected path. Blue remains excluded. | Close the proof request. Open an immediate correction (P0) with the accountable supplier service lead at 11:20, due for acknowledgement at 11:35 and review at 12:20. |
+| UTC | Incoming fact | Applicability decision | Work that remains |
+| --- | --- | --- | --- |
+| 10:05 | The analyst records the access event. | Still unresolved for the contingency route. | Open a P0 investigation. Keep the P1. |
+| 10:12 | Incident duty acknowledges the event. | Unchanged. | The 10:20 acknowledgement deadline was met. First review remains due at 11:05. |
+| 10:20 | An independent review confirms 7.2.0 on all contingency instances from 10:00 through the current assessment. Normal-route coverage is still valid. | Current service excluded for MFT-6. | Close the P1. The P0 stays open. |
 
-None of these replies establishes how many requests were processed by Green or whether a transaction failed. The original 11:00 decision remains intact. If no acceptable evidence can be obtained, record the residual uncertainty for the authorized risk owner. An exception can govern continued use while the technical result stays unresolved.
+The original 10:00 conclusion remains in the record. The exact installation time is unknown. A reconstruction using the later evidence can exclude both routes at 10:00. That evidence starts **18 minutes after the read**. Applicability at 09:42 remains unresolved.
 
-[How supplier evidence is scoped](../docs/design-basis.md) · [Decision rules](../docs/decision-rules.md) · [Project overview](../README.md)
+## What would permit closure?
+
+- **Supplier Assurance** retains the deployment evidence, its period and any exclusions. A change of region, account, route or release requires a fresh review.
+- **Incident command** needs the authorized access timeline, file scope and disposition of the investigation. File access alone does not establish the technique used, the number of people affected or financial loss.
+- **The business and privacy owners** reconcile transfer records to the file’s contents and affected population. They determine what action or notification is required under the applicable process.
+
+**Counterexample.** Replace the 10:20 review with a screenshot repeating the original ticket. Contingency remains unresolved. Both the original P1 and the independent P0 remain open with their original deadlines.
+
+[Published incident context](../docs/design-basis.md#what-public-incident-records-show) · [Decision rules](../docs/decision-rules.md) · [Project overview](../README.md)

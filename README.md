@@ -1,43 +1,68 @@
 # Zero-Day Business Impact Engine
 
-When a vulnerability is disclosed, which services need action, what can be ruled out, and who owes the next piece of evidence? This project proposes an offline assessment that follows a software finding from the deployed copy to the business function that depends on it.
+A proposed offline assessment framework for tracing a newly disclosed vulnerability from a software component to the business services that depend on it.
 
-**Status · Design review.** The worked examples use fictional data. There is no executable release, live integration or measured performance result.
+**Design review · No executable release.** The repository contains proposed decision rules, worked banking examples and a verification plan. All example inputs are synthetic. The acceptance checks have yet to run.
 
-## A payroll deadline changes the decision
+[Architecture](docs/architecture.md) · [Decision rules](docs/decision-rules.md) · [Banking scenarios](#banking-scenarios) · [Verification](docs/verification.md)
 
-At 08:18, Operations disables archive import on the payroll recovery worker. That removes a condition required by the advisory. It also disables the function the backup needs to process payroll.
+## The problem
 
-| Question at 08:18 UTC | Decision the evidence supports |
+A scanner finds a package. A release team says the upgrade is complete. A supplier says its product is unaffected. Each statement may be accurate for a different build, account or point in time.
+
+A security team still has to tell the service owner **which paths are affected, which can be excluded, and where the evidence runs out**. For example, a release can be complete while an older worker finishes requests. Whether those requests still cross the affected code path changes the decision.
+
+## What a decision should contain
+
+| Question | Proposed output |
 | --- | --- |
-| Does the advisory apply now? | Excluded on both known payroll paths. The recovery setting is verified only until 09:00. |
-| Is the underlying issue closed? | No. The affected build remains deployed. Operations owns the correction. |
-| Can the business rely on the backup? | Readiness is unproven. A full rerun would need to start by 08:30 to meet the fictional 09:15 cutoff. |
-| Have customers missed payments? | Unknown. No transaction or reconciliation evidence has been supplied. |
+| Where does the advisory apply? | The specific copy, deployed release, operating conditions, service path and time interval. |
+| What is the business consequence? | The critical function at risk, its dependencies and any independently observed disruption or customer impact. |
+| What is still uncertain? | The missing or conflicting fact, the reason it matters and the evidence that would settle it. |
+| Who acts next? | An accountable team or explicit ownership gap, priority, acknowledgement and review times, and closure criteria. |
+| Can the decision be defended later? | The original evidence and rule revisions alongside any later reconstruction. |
 
-The technical review is due at **09:07**, which is **37 minutes after** the latest modeled start. The service owner needs a continuity decision while the security team still has time on its clock.
+## How it works
 
-**[Read the decision brief and calculation](examples/payroll-brief.md)** · [Check the evidence](examples/payroll.md) · [Challenge a supplier’s assurance](examples/supplier-review.md)
+```mermaid
+flowchart TD
+    A["Reviewed disclosure"] --> D["Evaluate each deployed copy"]
+    B["Inventory and build evidence"] --> C["Verify identity and runtime conditions"]
+    C --> D
+    D --> F["Assess service paths"]
+    E["Service map and supplier scope"] --> F
+    F --> H["Service brief and accountable work"]
+    G["Credible incident signals"] --> H
+    G --> I["Independent incident response"]
+```
 
-## Where this fits
+Start with an approved advisory or a local bulletin before a CVE identifier is available. The design combines Tenable-style inventory and software bills of materials (SBOMs) with deployment records, runtime settings, CMDB service maps and supplier statements such as VEX. The [input guide](docs/architecture.md#inputs-and-authority) explains what each source can establish.
 
-Assessment starts with a reviewed disclosure, including a local bulletin before a CVE identifier is available. The assessment asks whether its conditions hold for a specific service. Discovery of a new vulnerability, confirmation of exploitation and decisions to switch systems remain outside scope.
+One confirmed affected path makes the service **affected**. A service is **excluded** only when every relevant path is accounted for and ruled out for the stated period. Otherwise the result is **unresolved**. An affected path alone establishes neither exploitation nor a failed transaction.
 
-An inventory can identify a candidate package. A software bill of materials (SBOM) can describe a build. A supplier can explain its product assessment. To defend a service decision, a reviewer also needs the running build, effective settings, coverage of live and recovery paths, and the limits of each assertion.
+Project inventories and service maps identify candidates. The assessment asks which version actually supported a function at the time in question. [Compare the approach with existing tools and published banking incidents](docs/design-basis.md).
 
-The proposed offline **Core** would produce the decision, open questions and work list without a model. An optional AI assistant could draft a request for missing evidence and cite its sources. Whether the assistant is helpful, wrong or offline, the decision and deadlines must stay the same.
+## Banking scenarios
 
-## Review the design
+Each exercise isolates a different decision. Start with the first for a complete walkthrough.
 
-| Reader | Question | Start with |
-| --- | --- | --- |
-| CISO | Which critical function needs a decision, and what harm is known? | [Service brief](examples/payroll-brief.md) |
-| Senior manager | How much decision time remains if throughput drops? | [Cutoff calculation](examples/payroll-brief.md#the-decision-window) |
-| Program manager | Which owner owes evidence, and what closes each action? | [Work ledger](examples/payroll.md#work-ledger) |
-| Domain owner | When can an exclusion be defended or withdrawn? | [Decision rules](docs/decision-rules.md) |
-| Technical architect | What happens when inventory, identity or publication fails? | [Architecture](docs/architecture.md) |
-| Independent reviewer | Which assumptions come from existing tools, and how could this design fail? | [Research and scope](docs/design-basis.md) · [Verification plan](docs/verification.md) |
+| Service | Decision under review |
+| --- | --- |
+| [Instant payments](examples/instant-payments.md) | Can Operations close a finding while an older worker drains transactions? |
+| [Internet and mobile banking](examples/banking-scenarios.md#internet-and-mobile-banking) | Does a shared identity platform expose both channels to the same issue? |
+| [Managed file transfer](examples/supplier-review.md) | What does a supplier’s patch establish about earlier access to customer files? |
+| [Card authorization](examples/banking-scenarios.md#card-authorization) | Does a regional assurance statement cover the route used during maintenance? |
+| [Core banking recovery](examples/banking-scenarios.md#core-banking-recovery) | Can a restored ledger clear its backlog before the posting cutoff? |
+| [Shared cloud infrastructure](examples/banking-scenarios.md#shared-cloud-infrastructure) | How should one affected component be counted across several services? |
 
-The first engineering milestone would replay one disclosure across three deployments and two services. It must reproduce an earlier decision, incorporate a late observation without rewriting history and show how a missing service path can invalidate an exclusion.
+## Operating modes and safeguards
 
-[Propose a counterexample](CONTRIBUTING.md) · [Report a sensitive concern](SECURITY.md)
+**Core** would assess local evidence, generate the service brief and maintain the work list without network access or a model. **Optional AI/ML assistance** could draft a cited evidence request after the Core decision is recorded. A reviewer would check its sources. A useful draft, a misleading suggestion and an unavailable model must all leave the same decision, deadlines and work queue intact.
+
+The design separates access to evidence from authority to accept risk, verify a fix or declare recovery. It grants no remediation or external messaging privileges. [Security and reporting](SECURITY.md) covers the public repository.
+
+## Project status
+
+The first proposed milestone is an offline replay across two services. A reviewer should be able to change one fact, explain the changed result and recover the earlier decision. Direct integrations, assisted features and software distribution require separate evaluation.
+
+[Inspect the verification plan](docs/verification.md) · [Propose a counterexample](CONTRIBUTING.md)

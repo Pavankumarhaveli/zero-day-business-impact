@@ -1,32 +1,38 @@
-# Contributing a decision case
+# Contributing to the design
 
-The highest-value contribution at this stage is a small case in which the written rules support an unsafe conclusion, leave the accountable team unclear or produce two defensible answers. The project is reviewing the design before implementation.
+The most useful contribution is a small, reproducible case where two reviewers could reasonably reach different conclusions. A proposed rule, a source correction or a clearer explanation is also welcome.
 
-Use invented data throughout. For anything sensitive, follow the [security policy](SECURITY.md) before opening an issue.
+**Use synthetic data only.** For a concern involving sensitive material, read the [security policy](SECURITY.md) before opening an issue.
 
-## Show the decision that could go wrong
+## Submit a decision case
 
-[Open an issue](https://github.com/Pavankumarhaveli/zero-day-business-impact/issues/new) with a title that names the consequence. For example, **A replacement worker inherits the old worker’s exclusion**.
+[Open an issue](https://github.com/Pavankumarhaveli/zero-day-business-impact/issues/new) with a title that names the decision at risk. For example, **One infrastructure change is counted as three independent fixes**.
 
-| Include | Example of useful detail |
+Include enough information for another reviewer to reconstruct the case without access to your systems.
+
+| Detail | What to provide |
 | --- | --- |
-| Decision and scope | Can Payroll exclude the advisory at 08:25? Which function and release are in scope? |
-| Starting evidence | The recovery worker has a verified setting. Give the worker generation, validity interval, source and receipt time. |
-| One change | Introduce a new generation under the same service name without a new runtime observation. |
-| Expected consequence | State which result should change, which owner needs proof and which deadline survives. Explain why. |
-| Unchanged control | A second service using an independent deployment should retain its previous result. |
-| Resolution | Identify the observation that would settle the question and a result that would disprove your interpretation. |
+| Decision | Affected function, precise question and the role authorized to answer it |
+| Starting evidence | Fictional source IDs, copy or account, deployment generation, scope and relevant times |
+| One change | A single new observation, withdrawal, correction, expiry or change of authority |
+| Expected effect | Technical verdict, business uncertainty, counts, action owner, priority and deadlines |
+| Control | One worker, service or earlier decision that must stay unchanged |
+| Recovery | The proof that resolves the uncertainty or reverses the conclusion |
 
-A written example is enough. Label an expectation as proposed and identify an actual observation only if you have one. Link to the [decision rule](docs/decision-rules.md) or [scenario ID](docs/verification.md#scenario-coverage) that needs review. Use a source link for claims about an external format or tool.
+For example, two services use the same gateway. A third service is listed in the catalog but its route is unverified. Add evidence for only that third link. Explain whether the number of affected services changes, whether the platform team has another deployment to correct, and what remains unknown about customer impact.
 
-## Review a change
+## Review a proposal
 
-1. Follow the evidence from the source to the service decision. Check that account, worker generation and time agree.
-2. Compare the affected and unaffected cases. Recalculate counts and times without relying on the proposed summary.
-3. Check the consequences for existing work. A changed finding may leave a correction, incident or recovery obligation open.
-4. If the change affects policy, authority or an accepted expectation, identify the domain reviewer and the prior decisions that need another review. Preserve disagreements and the earlier revision.
-5. Preview the Markdown and inspect linked examples. Keep scope, status and limitations consistent between the overview and the detail.
+1. Identify the relevant [decision rule](docs/decision-rules.md) and [verification scenario](docs/verification.md#scenario-coverage). Record any disagreement about authority or scope.
+2. Check the evidence at the stated cutoff. Do the source, generation, account and effective period match? Recalculate counts and deadlines independently.
+3. Follow the consequences into the work list. A new technical result might leave an existing investigation or recovery duty open.
+4. Cite primary sources for statements about a tool, standard or published incident. Distinguish the documented fact from the local policy proposed here.
+5. Check every affected link, table and example. Mark any unexecuted check as pending.
 
-The maintainer reviews repository changes. A merged documentation change does not provide independent domain approval or authorize a release.
+## What approval means
 
-[Read the payroll example](examples/payroll.md) · [Review the supplier case](examples/supplier-review.md)
+The maintainer reviews repository changes. Policy and authority changes require a separate reviewer and an account of which prior decisions need reassessment. Retain the original interpretation, the challenge, the resolution and the accepted revision in the appropriate review record.
+
+A documentation merge cannot certify test results, grant independent domain approval or authorize deployment. No software setup is required to review the current examples.
+
+[Project overview](README.md) · [Evidence sources](docs/design-basis.md)

@@ -1,26 +1,27 @@
-## Decision affected
+## What decision or reader task changes?
 
-Which service decision or reader task changes? Link the issue, section or scenario ID. For a wording-only change, identify the ambiguity it removes.
+Name the affected question and link to the issue, rule, example or verification ID. For an editorial correction, identify what was unclear.
 
-## Evidence and consequences
+## What supports the change?
 
-| Review point | Before | Proposed |
+Use invented inputs or cite a public primary source. Remove rows that do not apply.
+
+| Review point | Before | After |
 | --- | --- | --- |
-| Source, subject and time | | |
-| Technical decision and reason | | |
-| Business consequence or uncertainty | | |
-| Owner, clock and closure evidence | | |
+| Evidence, scope and time | | |
+| Technical verdict and reason | | |
+| Service consequence and remaining uncertainty | | |
+| Owner, priority, deadline and closure evidence | | |
 
-Remove rows that do not apply. Identify one outcome that must stay the same and the evidence that would reverse the proposed result.
+## How did you check it?
 
-## Verification
+Identify one result that must remain unchanged. State which observation could overturn the proposed answer. Record what you actually checked and list any pending review.
 
-Describe the check actually performed. Separate expected behavior from observed behavior. For a documentation review, name the calculations, links or examples inspected.
+- [ ] The diff, history and attachments are suitable for public review.
+- [ ] Published facts, fictional assumptions and execution results are distinguishable.
+- [ ] I checked linked examples, calculations and any effects on earlier decisions.
+- [ ] I identified policy or authority changes that need an independent reviewer.
 
-- [ ] The change and its history contain only material suitable for public review.
-- [ ] External claims have sources. Fictional inputs and untested assumptions are clearly labeled.
-- [ ] I checked related examples for conflicts and listed any independent review still needed.
+## If the proposal is wrong
 
-## Reversal
-
-Which earlier revision or decision should be restored if the assumption proves wrong?
+Which rule or document revision should be restored, and which decisions would need reassessment?

@@ -1,102 +1,111 @@
-# How to defend a service decision
+# Decision rules for exposure and follow-up
 
-**Draft lab policy.** Use this page to decide whether a reviewer can reproduce a conclusion from the available facts. The priorities and deadlines are exercise parameters. They have no regulatory or contractual standing.
+A defensible conclusion names the advisory, the service or component, the period and the evidence available when the decision was made. This document defines the proposed lab policy. It is open for domain review.
 
-A technical verdict answers one question about one advisory, scope and time. It does not settle whether a service is running, whether a customer was harmed, whether an exception was granted or whether a correction was verified.
+[Evidence](#admit-evidence-by-claim) · [Applicability](#evaluate-the-advisory) · [Business impact](#report-business-impact-separately) · [Priority](#work-and-escalation) · [Closure](#verify-closure-by-purpose)
 
-[Evidence](#decide-which-evidence-can-answer-the-question) · [Service paths](#resolve-the-service-path) · [Counts](#keep-the-denominators-visible) · [Priorities](#work-and-escalation) · [Closure](#what-permits-closure)
+## Define the question
 
-## Fix the question and the clock
+| Question | Required decision |
+| --- | --- |
+| Does a copy meet the advisory conditions? | Evaluate the exact product, release and required settings at a common time. |
+| Does that copy matter to a service? | Verify its role in a business function, including live, scheduled, recovery and outsourced paths. |
+| Was service delivery disrupted? | Examine operational records for the period and report observed scope and uncertainty. |
+| Can the action close? | Identify the original trigger, authorized verifier and evidence of disposition. |
 
-Record the service, function, environment, deployment population, rule revision, target and knowledge cutoff. A local bulletin identifier is enough if the product, conditions, period and review authority are recorded.
+Only the first two questions receive technical verdicts. A malformed request, contradictory policy, invalid time or unidentifiable requested scope is rejected without a verdict. A credible signal from an authorized source can still enter the incident record. Preserve suspected and confirmed events separately.
 
-| View | What is fixed | What can change |
-| --- | --- | --- |
-| Original | Target, cutoff, inputs, policy and rule revisions | Nothing in the issued record. A replay should reproduce it. |
-| Reconstruction | Earlier target | A named later cutoff, newly available evidence and explicit revision choices. Save a new result. |
-| Current | The present target and cutoff | Recheck continued validity, membership, access and expiry. |
+### Target time and knowledge cutoff
 
-A pending advisory revision can put an earlier exclusion in doubt. Mark the affected scope for reassessment and withhold that exclusion where coverage is uncertain. Only an authorized revision can activate a new rule. A credible incident can be recorded without waiting for a rule.
+**Target** means the time being assessed. **Cutoff** means the latest evidence the reviewer may use. A fact is available at the later of receipt and required approval. It must be available by the cutoff and valid and sufficiently fresh at the target.
 
-An observation can describe an earlier period. Admit it only when both receipt and required approval are at or before the cutoff. Test validity and freshness at the target. An estimate of what probably happened earlier cannot fill a missing interval.
+- **Original view.** Pin the original cutoff, inputs, policy and rule revisions.
+- **Reconstruction.** Keep the target and identify the later cutoff and revision choices. Save a separate result. Preserve previously issued decisions and live deadlines.
+- **Current view.** Recheck deployment, route membership, authority, evidence expiry and applicable controls.
 
-Intervals include the start and exclude the end. Split them at changes to worker identity, use, configuration, authority, expiry or revocation. A point observation carries no duration without separate continuity evidence. For example, if an enabling setting ends exactly when a relevant build starts, there is no proven overlap. Excluding that build still requires proof of its subsequent state or another decisive condition.
+Use UTC at whole-second precision. Intervals include the start and exclude the end. Split at each relevant change. A single observation proves a point unless continuity is independently established. A late record can cover an earlier interval only if it explicitly attests to that interval.
 
-## Decide which evidence can answer the question
+## Admit evidence by claim
 
-1. **Match the subject.** Check the operating scope, account, platform, release, generation, copy location and period relevant to the claim. Preserve rejected or out-of-scope statements with reasons.
-2. **Check authority for this fact.** Release engineering can bind a bill of materials to a build. Workload operations can establish the running setting. The service steward confirms membership and use. A supplier position is evidence of what the issuer asserts.
-3. **Trace the origin.** A scanner observation copied into a service catalog remains one observation. Two mirrors cannot outvote an independent observation. A conflict between equally authoritative eligible sources makes the disputed fact unknown.
-4. **Apply corrections precisely.** Supersession removes only the covered assertions for the covered interval. Revoking a correction requires reconsidering the eligible originals. Expiration of a temporary control cannot revive an earlier state whose validity already ended.
-5. **Demand evidence for absence.** Cover the relevant hosts, bundled copies, dependency layers and runtime additions. An incomplete layer can prevent exclusion while leaving an independently proven positive intact.
+1. **Establish scope independently.** Reconcile service membership against an approved register. Show new or unlinked workloads separately. A scanning feed cannot establish its own completeness.
+2. **Bind the subject.** Match the copy to the platform artifact and running generation. Keep supplier statements tied to the issuer, product, account, region, operating model and time they cover.
+3. **Check authority and lineage.** Apply the approved source policy to each fact. Two systems repeating one observation have a single origin. A material conflict at the highest eligible authority leaves that predicate unknown.
+4. **Handle revisions explicitly.** Supersession applies only to the named facts and period. Revoking a correction requires reconsidering eligible originals. Expiry removes a claim’s support and cannot revive an earlier state whose validity ended.
+5. **Retain the reasoning.** Record the decisive observations, rejected alternatives, missing facts, scope limits, expiry and next proof. For a changed advisory, review earlier exclusions and nonmatches as well as known positives.
 
-The lab’s numeric comparator accepts three nonnegative integer components with no leading zeros. Compare each component in order. For distribution packages, a reviewed backport applies only to the exact ecosystem, distribution, release, architecture, raw package version and advisory revision it identifies. Unsupported comparisons remain unknown. The [hosted example](../examples/supplier-review.md) uses a separate rule with exact product releases.
+An unapproved advisory revision cannot activate a rule. If its proposed scope undermines a prior exclusion, withhold that exclusion where the evidence is uncertain pending review.
 
-## Evaluate one alternative at a time
+## Evaluate the advisory
 
-An advisory may describe several independent ways its conditions could apply. Each alternative is a branch. Evaluate required conditions for the **same copy over the same interval**.
+An advisory can contain several alternative branches. A branch has one or more required conditions. Evaluate those conditions for the same copy during the same interval. Missing Boolean values remain unknown.
 
-| Evidence within one branch | Result | Example |
-| --- | --- | --- |
-| Any required condition is proven false | **E · Excluded in scope** | 2.6.3 falls outside F-17 even when the setting is missing. |
-| All required conditions are true | **A · Affected** | 2.6.1 and enabled import on the same recovery worker. |
-| Neither test settles it | **U · Unresolved** | 2.6.1 with only a default setting or a disputed observation. |
+| Within one branch | Result |
+| --- | --- |
+| Any required condition is proven false | **E · Excluded in scope.** A missing setting does not matter if the release is definitively outside this branch. |
+| Every required condition is proven true | **A · Affected.** Keep the evidence for each prerequisite. |
+| No condition is proven false and at least one is unknown | **U · Unresolved.** Name the missing or disputed fact. |
 
-Across branches and copies, retain any A. With no A, a relevant unresolved alternative or coverage gap gives U. Use E only when every relevant alternative is excluded. A nonempty, fully covered deployment can be excluded when there is verified absence of any matching copy.
+Across branches or copies, any A establishes a positive. Otherwise an unresolved relevant alternative or a coverage gap gives U. E requires every alternative to be excluded. A fully covered deployment can exclude a component by verified absence only when the relevant layers, nested contents and runtime additions have all been accounted for.
 
-A material conflict on a prerequisite matters. A disputed setting cannot override a version already proved outside the only branch. Keep the dispute as a diagnostic.
+**Versions.** The lab’s numeric comparator uses exactly three nonnegative integer components without leading zeros. For example, 4.8.10 follows 4.8.4. An approved vendor backport applies only to the exact ecosystem, distribution, release, architecture, raw package version and advisory revision. Unsupported comparison formats remain unresolved. A corrected operating-system package cannot clear another copy embedded in an application.
 
-## Resolve the service path
+### From copies to services
 
-A path connects the copy to a function used by the service. A designated recovery route counts when its relevant use is confirmed, even while it is on standby.
-
-| Use of this copy by the function | Affected copy | Unresolved copy | Excluded copy |
+| Use by this function | Copy A | Copy U | Copy E |
 | --- | --- | --- | --- |
 | Confirmed | A | U | E |
 | Possible or unknown | U | U | E |
 | Explicitly excluded | E | E | E |
 
-At service level, a confirmed affected path gives A. Otherwise any unresolved or possibly missing path gives U. E requires a nonempty, independently established population and every path excluded. An empty service list proves no coverage. A valid component-only question produces no service verdict.
+Read a cell as the result for **one path**. Consider all paths before deciding the service.
 
-For a period, report the exact affected segments and unresolved gaps. One confirmed segment proves exposure at some point. Count the union of affected intervals. Two paths affected for 30 minutes each with 20 minutes of overlap give **40 minutes** for the service.
+- One confirmed affected path makes the service affected. A recovery route counts when its relevant use is verified, even if it currently carries no traffic.
+- Without a confirmed positive, unresolved paths or missing coverage prevent service-wide exclusion.
+- Exclusion requires a nonempty, independently established service population with every relevant path excluded. Empty membership yields U. A component-only inquiry produces no service verdict.
 
-## Keep the denominators visible
+For a period, one confirmed affected segment establishes exposure at some time. Otherwise any material gap leaves the period unresolved. Exclusion requires continuous coverage. Retain the exact affected and unresolved segments. Combine overlapping affected intervals once per service. Two routes affected for 30 minutes each with 20 minutes of overlap give 40 distinct affected minutes. That number cannot establish downtime.
+
+## Report business impact separately
+
+Report criticality and the dependency at risk alongside observed access, misuse, availability, customer consequences, investigation and recovery. Each observed claim needs an authorized source, time, unit and scope. Use unknown when evidence is absent. Separate planned capacity, possible disruption and measured effects.
 
 | Measure | Numerator | Denominator |
 | --- | --- | --- |
-| Deployment classification | Unique listed deployments with A or E | All listed deployments in the assessment |
-| Service classification | Services with A or E | In-scope services |
-| Population completeness | Services with an independent complete membership assertion | In-scope services |
-| Correction progress | Original affected members independently corrected or retired | Original affected set |
+| Deployment classification | Unique listed deployments with A or E | All listed deployments in the declared assessment |
+| Service classification | Services with A or E | All services in scope |
+| Population completeness | Services with independently verified complete membership | All services in scope |
+| Correction progress | Original affected members independently corrected or retired | Frozen original affected set |
 
-Show unknowns, newly found workers, unlinked candidates and failed imports separately. Count a shared worker once globally. If an active population cannot be established, report its coverage as unavailable. A zero denominator never yields a percentage.
+Count a shared deployment once globally. Record orphans, potential members and failed imports separately. If the active population is unknown or the denominator is zero, present that rate as unavailable. Coverage of the listed deployments can still be reported with its narrower label.
 
-A malformed request, conflicting policy or invalid scope identity is **rejected** and receives no technical verdict. A valid case with a required gap is **partial**, even when a positive is known. A **complete** assessment has resolved all required technical questions. Open work and observed service status remain separate.
+A **partial** assessment has a required gap. It can contain a confirmed positive. A **complete** assessment has resolved its required technical questions. Incident work and corrective actions may still be open in either case.
 
 ## Work and escalation
 
-Start each clock at the first logged receipt of the qualifying live signal for that purpose. Record observation time and approval time separately. Use elapsed UTC time at whole-second precision. A historical reconstruction alone has no live effects.
+The following values are proposed exercise parameters. They govern acknowledgement and first review. A remediation deadline, service cutoff and statutory reporting clock each require separate authority.
 
-| First matching priority | Trigger | Acknowledge within | First review within |
+| Priority | First applicable trigger | Acknowledge within | First review within |
 | --- | --- | --- | --- |
-| P0 | Credible compromise, customer harm, material outage or a confirmed affected critical live or recovery path | 15 minutes | 60 minutes |
+| P0 | Credible compromise, customer harm, material outage or an affected critical live or recovery path | 15 minutes | 60 minutes |
 | P1 | Other affected service, unresolved critical function or expired control on a critical unresolved case | 60 minutes | 4 hours |
 | P2 | Other unresolved or follow-up work | 4 hours | 24 hours |
 
-- **Group proof requests carefully.** Combine missing facts only if decision, subject, occurrence, purpose, team, band and deadlines match. Track each fact. Close the request when the last required fact is accepted. A partial answer retains the original due times.
-- **Separate duties.** A missing worker stays on its existing correction until independent disposition. For a replacement known only by a ticket, verify its deployed identity first. Investigation and recovery require different proof even if owned by the same team.
-- **Route missing ownership.** Keep the action unassigned, route to duty cover and surface the gap. A missing duty route is an operational failure. Reassignment never extends a deadline. An increase in urgency uses the earlier of the prior deadline and the new trigger plus its interval.
-- **Count breaches precisely.** The due second is timely. Escalate once on the first subsequent second for each missed obligation. A later acknowledgement leaves the miss in history. Two missed obligations on one open action still count as one overdue action. Require an explicit next review time.
-- **Protect the queue.** Sort by priority, earliest outstanding due time, original receipt and stable action ID. Display overdue work separately as well. An unset fix deadline stays unset. Neither a review time nor a business cutoff silently becomes a fix deadline.
+**Start and ownership.** Use the first logged receipt of the qualifying live signal for that action. Preserve the actual event time separately. If the owner is missing, keep the assignment explicitly open and route to duty cover. A missing duty route requires escalation as an operational failure. Intake investigates a workload with no verified service link as P2, then reassesses its priority when a link is established.
 
-## What permits closure?
+**Group or split.** Combine missing facts only when the decision, subject, occurrence, purpose, accountable team, priority and deadlines match. Keep each fact visible. A partial reply preserves the task and its clock. Close it when the last required proof is accepted. A declared material outage requires separate investigation and recovery duties. Retain any existing investigation and its original clock. Backup activation alone triggers neither duty.
 
-| Decision | Who can settle it | Evidence required |
-| --- | --- | --- |
-| Technical correction | Independent verifier | Corrected running copy and retest, or verified retirement of the original. Assess replacements separately. Reopen on regression. |
-| Temporary mitigation | Authorized control owner | Bounded evidence that the control works. Reassess on change or expiry. The underlying correction remains open. |
-| Risk exception | Authorized risk owner | Scope, reason, decision, authority and expiry. No change to the technical facts. |
-| Service recovery | Incident command with service evidence | Successful end-to-end behavior, relevant reconciliation and an authorized recovery decision. Backup activation alone is insufficient. |
-| Investigation | Incident command | Recorded disposition of the event. Service recovery cannot close the investigation automatically. |
+**Due times.** Reassignment and retries cannot extend a deadline. A priority increase keeps the earlier of the existing due time and the new trigger plus its interval. The due second is timely. One second later record a miss and escalate once per action, obligation and due instant. Preserve a late acknowledgement and any prior breach. Two missed obligations can belong to one overdue action.
 
-[Apply the rules to Payroll](../examples/payroll.md) · [Compare a supplier’s claim](../examples/supplier-review.md) · [Test the design](verification.md)
+**Order.** Sort active work by priority, earliest outstanding due time, original receipt and stable action ID. Also show overdue items together. Record the next review explicitly. Leave an unspecified fix deadline unset. Replay cannot send, backdate or duplicate work.
+
+## Verify closure by purpose
+
+| Decision | Authority and evidence |
+| --- | --- |
+| Technical correction | An independent verifier confirms the corrected running copy and retest, or the retirement of the original. Keep the retirement check on the original correction when telemetry disappears. Verify the replacement’s identity before requesting settings. Reopen on recurrence. |
+| Temporary mitigation | The control owner records the operative condition, evidence and expiry. Reassess on change or expiry. Keep the underlying correction open. |
+| Risk exception | The authorized risk owner records the scope, reason and expiry. The technical verdict, history and clocks remain intact. Review the exception at expiry. |
+| Service recovery | Incident command accepts successful end-to-end operation with relevant reconciliation. Activation alone cannot prove recovery. |
+| Investigation | Incident command records a separate disposition. Technical correction and service recovery cannot erase earlier events. |
+
+[Worked assessment](../examples/instant-payments.md) · [Architecture](architecture.md) · [Verification](verification.md)

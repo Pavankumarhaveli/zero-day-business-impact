@@ -1,102 +1,111 @@
-# Architecture for a time-specific service assessment
+# Assessment architecture
 
-**Design under review.** A service owner should be able to select one conclusion and follow it back to a service path, a running release, a specific copy and the observations that were admissible at the time. An incident responder also needs a usable event record when that technical assessment fails.
+**Design objective.** Given a service decision, a reviewer should be able to identify the rule, the deployed component, the applicable period, the source of each decisive fact and the work that remains. A second reviewer using the same inputs and clock should reach the same result.
 
-The proposed first deployment is a single-user, offline exercise. One reviewed bulletin and a normalized evidence bundle cover three deployments across two services. No hosted endpoint, raw scanner connection, automated remediation or model is required.
+The first proposed build is a local, single-user exercise with one approved disclosure, three initial deployments and two services. A rollout can temporarily increase that count. The boundaries below describe responsibilities in one application. None requires its own network service.
 
-[Evidence links](#what-joins-to-what) · [Responsibilities](#where-responsibility-changes) · [Records](#records-required-for-replay) · [Design choices](#engineering-choices-and-their-limits)
+## Inputs and authority
 
-## Two independent paths
+A source has authority over specific facts. Admitting a record does not give its issuer authority over the entire service decision.
+
+| Source | Suitable evidence | What needs separate proof |
+| --- | --- | --- |
+| Security intelligence | Approved bulletin, product aliases, alternatives, affected ranges and effective dates | Whether a product is present or used |
+| Software bill of materials (SBOM) | Components, locations, dependencies, composition coverage | Whether that exact platform artifact is running |
+| Host inventory, including Tenable observations | Exact package and release from a complete, sufficiently privileged check. Registry hints remain leads. | Bundled copies, skipped checks and active settings |
+| Deployment and runtime | Platform artifact, worker lifetime, effective configuration, observed additions | Which business functions depend on it |
+| Service register or configuration management database (CMDB) | Expected routes, functions, owners, criticality and lifecycle | Current use of the relevant feature and completeness of measurements |
+| Supplier assessment or Vulnerability Exploitability eXchange (VEX) statement | Issuer’s product position, revision, justification and applicability | Coverage of this account, region and period, including exceptions |
+| Incident and operations records | Verified events, transaction outcomes, recovery checks and reconciled counts | Causation, scope beyond the measured population and authority to declare recovery |
+
+The proposed first input is a normalized local bundle. A restricted CycloneDX 1.6 JSON profile is the first candidate for a native adapter. Other SBOM dialects, raw scanner exports and direct supplier or service catalog integrations need separate acceptance evidence. [See the source analysis](design-basis.md).
+
+## What must match
+
+| Relationship | Minimum evidence | Failure to prevent |
+| --- | --- | --- |
+| Service → route | Function, environment, live or recovery role, approved use and interval | Counting every system connected to a service as affected |
+| Route → running generation | Instance identity, platform and observed lifetime | Carrying a setting across a redeployment |
+| Generation → artifact | Platform-specific identity and verified release binding | Equating a mutable tag or a successful install ticket with the deployed version |
+| Artifact → component copy | Document revision, local reference, location, product and raw version | Applying an operating-system fix to a separate application bundle |
+| Copy → conditions | Approved rule branch and simultaneous evidence of required predicates | Combining a version from one worker with a setting from another |
+
+For a supplier-operated route, the local team may have no host identity. Preserve the service, supplier account, permitted routes and statement scope. Request an authorized deployment assessment or record the gap. Never invent a local host to complete a join.
+
+## From intake to publication
 
 ```mermaid
 flowchart TD
-    A["Advisory and scope"] --> C["Validate technical intake"]
-    B["Build, host and runtime evidence"] --> C
-    C -->|Valid| D["Resolve copies and time intervals"]
-    C -->|Invalid| E["Record rejection"]
-    D --> F["Assess service paths"]
-    F --> G["Record decisions and work"]
-    H["Authorized incident"] --> I["Durable event journal"]
-    I --> J["Local duty route"]
-    I -->|When linked| G
-    G --> K["Verify and commit snapshot"]
-    K --> L["Authorized brief and export"]
-    K -.->|Permitted excerpts| M["Optional draft for review"]
+    A["Technical bundle"] --> B{"Valid request, scope and policy?"}
+    B -->|No| C["Rejection receipt"]
+    B -->|Yes| D["Admitted facts and gaps"]
+    D --> E["Decisions and obligations"]
+    F["Authorized event report"] --> G["Independent incident journal"]
+    G --> H["Local duty route"]
+    G -->|Scoped event reference| E
+    E --> I{"Snapshot checks pass?"}
+    I -->|No| J["Retain prior edition as historical"]
+    I -->|Yes| K["Commit authorized views"]
+    K -.-> L["Optional draft review"]
 ```
 
-A rejected technical assessment produces a diagnostic with no new technical verdict. A verified event still receives a durable receipt and a duty route. If the event cannot be linked, retain it for review. A local receipt proves neither external delivery nor a causal link to the advisory.
+An invalid case or policy stops the technical assessment. An unverified binding in a valid case leaves an evidence gap. A rejected import cannot prevent a credible incident signal from an authorized source being recorded and routed. Keep suspected and confirmed events distinct. Keep an unlinked event until its relationship can be verified. A local receipt establishes no external delivery. An event recorded at 08:59 retains its trigger even if the next successful assessment finishes at 09:05.
 
-For example, if a required package feed fails at 08:58 and a verified access event arrives at 08:59, the incident team still owns an 08:59 signal. A successful technical rerun at 09:05 cannot move that trigger forward.
+### Intake invariants
 
-The snapshot records the event references visible at the cutoff. A later event cannot silently change an already issued report. The duty route remains independent of report publication and the optional worker.
+- Authenticate the workspace and source independently of the submitted payload. A supplier account scopes evidence within a workspace. It grants no access to other records.
+- Compare expected and received identities. Observed rows equal accepted rows plus identical duplicates plus quarantined rows. Missing identities are a separate count.
+- Within a workspace match source, record kind, ID and revision. Identical payloads for that identity are duplicates. Quarantine the entire group when payloads conflict in one batch. For a later conflict, suspend reliance and reassess without rewriting the prior decision.
+- An identical retry creates an attempt receipt with zero new facts. Reject changed manifests under a reused batch ID. Never let a feed certify the completeness of its own population.
 
-## What joins to what
+### Replay contract
 
-A service name or product name is too weak to join the evidence. The [payroll example](../examples/payroll.md) uses this chain.
+Every reference identifies a workspace, record kind, case-sensitive ID and revision. Retain the records below under the applicable retention policy.
 
-| Relationship | Example | Check before trusting the relationship |
-| --- | --- | --- |
-| Service → function → deployment generation | Payroll → recovery import → R4 | The steward confirms this use and the set of other eligible routes. |
-| Running generation → artifact | R4 → r19 | A runtime observation identifies the platform-specific artifact during the relevant interval. A mutable tag is insufficient. |
-| Artifact → document revision → copy | r19 → B-R → lib9 | Release evidence binds that document to the artifact. The component reference is local to its document. Retain location and raw version. |
-| Copy → required condition | Courier 2.6.1 on R4 → archive import enabled | The setting applies to R4 and overlaps its serving lifetime. An inherited default cannot prove this. |
-| Service decision → action | Payroll affected at 08:07 → W2 | The work record identifies the qualifying receipt, owner, deadlines and evidence required for closure. |
-
-An identical package can occur in an operating system and an application bundle. Preserve both locations. A single worker can support multiple services. Count it once globally, then evaluate each service relationship. Keep supplier-operated routes in the same service map without inventing a local worker or an artifact the customer cannot observe.
-
-## Where responsibility changes
-
-The module IDs correspond to the [verification scenarios](verification.md#scenario-coverage). They describe responsibilities inside one proposed application. They do not imply fifteen services to deploy.
-
-| ID and owner | Receives → produces | What must survive failure |
-| --- | --- | --- |
-| M01 · Security intelligence | Reviewed disclosure → versioned conditions, aliases and affected scope | Changes must reconsider earlier nonmatches and exclusions. |
-| M02 · Intake operations | Delivery manifest and source rows → receipt, accepted records and quarantined rows | Missing identities remain visible even when row totals match. |
-| M03 · Service steward | Independent service register and observed use → expected population, current members and orphans | A missing scan cannot retire a worker or appoint an owner. |
-| M04 · Application security | Software bill of materials (SBOM) → located copies, dependency and containment edges, coverage | Keep unresolved child references. Never inherit completeness from a parent. |
-| M05 · Release engineering | Platform observations and build records → verified or disputed identity | One tag can resolve to multiple platform builds. |
-| M06 · Exposure operations | Host observations and collection health → packages, leads and check gaps | Keep missing privileges, skipped checks and truncation visible. |
-| M07 · Workload operations | Worker lifetime, settings and change records → time-bounded runtime facts | Replacement breaks continuity unless separately established. |
-| M08 · Supplier assurance | Product assessment and operating scope → scoped position and requests | Preserve the original claim, uncovered accounts and contradictions. |
-| M09 · Domain owner | Candidate facts and policy → eligible evidence, conflicts and rejection reasons | Mirror feeds share an origin. Revoked claims remain traceable. |
-| M10 · Security engineering | Conditions and eligible facts → decision per copy and interval | Unsupported comparisons stay unresolved. |
-| M11 · Service owner | Decisions, use and incident links → exposure, observed impact and coverage | A missing route prevents broad exclusion. An event survives a technical correction. |
-| M12 · Duty manager | Live triggers and roster → ordered work, deadlines and escalation | Duty cover preserves a missing assignment and its original clock. |
-| M13 · Independent verifier | Original affected set, retirement, retest and recovery records → separate dispositions | No closure from an installation ticket, disappeared worker or expired mitigation. |
-| M14 · Model owner | Permitted snapshot excerpts → optional cited draft | No authority over decisions, policies, work or publication. |
-| M15 · Platform owner | Run outputs and permissions → durable, authorized publication | Preserve the last committed edition and indicate failed refresh or expiry. |
-
-## Records required for replay
-
-Every record carries a workspace, type, stable identifier, revision, source and receiver timestamp. References pin a revision. Case-sensitive identifiers stay distinct. A supplier account scopes an assertion inside a workspace. It does not grant the viewer access to another account.
-
-| Record | Information that must travel with it |
+| Record | Minimum content |
 | --- | --- |
-| Case and policy | Question, requester, environment, scope revision, target instant or interval, knowledge cutoff, rule revision, authority, validity, freshness limits and duty roster. |
-| Import receipt | Source, batch and attempt IDs, extraction time, expected partitions and row identities, observed counts, digests, dispositions and gaps. |
-| Evidence | Subject and claim, typed value, observation time, validity, source locator, lineage, receipt and approval, supersession, revocation and coverage. |
-| Decision | Subject, interval, branch results, decisive and rejected evidence, reason, outstanding proof, prior result, scope and expiry. |
-| Event and action | Separate event, awareness and receipt times, type, scope, work purpose, owner or duty route, deadlines, acknowledgement, escalation, status and verification. |
-| Published snapshot | Case, run and parent references, source manifest, input digests, rule, scope, policy, schema and evaluator revisions, audience, disposition and validity. |
+| Case | Question, requester, target instant or interval, knowledge cutoff, environment, service scope, approved rule and policy revisions |
+| Import | Source, batch, extraction time, watermark, expected IDs, digests, collection status and attempt receipts |
+| Observation | Subject, typed fact, source locator, lineage, observation time, validity, receipt, approval, revocation and supersession |
+| Decision | Subject, interval, result, reasons, accepted and rejected evidence, disputed conditions, coverage, expiry, prior result and needed proof |
+| Work and events | Purpose, occurrence, event and awareness times, qualifying receipt, priority, owner or duty route, deadlines, escalation and verification |
+| Publication | Run and parent IDs, pinned inputs, schema and evaluator versions, audience, validity, disposition and correction references |
 
-**Intake invariant.** Observed rows equal accepted rows plus identical duplicates plus quarantined rows. Count missing expected identities separately. Conflicting rows for the same identity and revision in one delivery are quarantined together. An identical retry creates an attempt receipt and no new facts. Reuse of a batch ID with a changed manifest fails admission.
+Rebuild decisions from retained inputs and policy. Full replay is the reference for any later incremental evaluation. A reconstruction creates a new view of an earlier time. It cannot dispatch work or change the original action ledger.
 
-## Engineering choices and their limits
+## Responsibilities and failure boundaries
 
-| Proposed choice | Reason | Condition for reconsideration |
+These IDs connect the design to the [verification scenarios](verification.md#scenario-coverage).
+
+| ID | Accountable role | Decision or check |
 | --- | --- | --- |
-| Modular Python command line with an explicit clock | A reviewer can reproduce a local case without network or model access. | A hosted service would need separate identity, concurrency and isolation tests. |
-| UTF-8 JSON and [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) for normalized records | Validate shape offline, then check references, time and authority. Source documents keep their own schema dialect. | Reject unsupported semantics. A migration requires replay against both revisions. |
-| Retained evidence and a rebuildable SQLite index | Full replay provides a reference for any later optimization. A single coordinator serializes writes under [SQLite’s transaction model](https://www.sqlite.org/lang_transaction.html). | Consider another store if measured contention or restoration time exceeds the agreed budget. |
-| Canonical JSON and a static HTML brief | One decision can support several authorized views. Compare displayed facts with the underlying record. | Withhold publication if totals, references, audience restrictions or deadlines differ. |
+| M01 | Security intelligence | Approve advisory conditions. Reconsider prior exclusions when the selector changes. |
+| M02 | Intake operations | Reconcile partitions, retries, conflicts and missing records. Investigate unlinked workloads. |
+| M03 | Service steward | Maintain baseline membership, current use and ownership. Confirm links for newly identified workloads. |
+| M04 | Application security | Distinguish copies, dependency edges and opaque children. |
+| M05 | Release engineering | Verify platform-specific artifact identity. |
+| M06 | Exposure operations | Qualify host observations by method, privileges, completeness and time. |
+| M07 | Workload operations | Establish worker lifetime, current settings and rollout continuity. |
+| M08 | Supplier assurance | Check scope, justification and validity of issuer statements. |
+| M09 | Domain owner | Resolve fact authority, lineage, conflicts, supersession and revocation. |
+| M10 | Security engineering | Evaluate each copy and interval using approved comparisons. |
+| M11 | Service owner | Relate technical decisions to confirmed use and separately observed disruption. |
+| M12 | Duty manager | Preserve ownership, priority, deadlines, ordering and escalation. |
+| M13 | Independent verifier | Account for original affected members and verify technical dispositions. |
+| M14 | Model owner | Isolate optional proposals and retain citations, review and expiry. |
+| M15 | Platform owner | Protect records, permissions, publication, restoration and freshness. |
 
-First inputs would be normalized local facts. A restricted CycloneDX 1.6 adapter is planned separately. No raw Tenable, VEX, service catalog or supplier API integration is available.
+## Engineering choices under review
 
-## Failure, replay and assistance
+| Choice | Reason | Boundary |
+| --- | --- | --- |
+| Modular Python command line | Local validation, assessment, replay and export with an explicit clock | No hosted API or live administration in the first exercise. |
+| UTF-8 JSON and [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) | Validate normalized structure offline | Check authority, references, identity and time independently. Keep native source schema dialects. |
+| Retained snapshots and a rebuildable SQLite index | Trace changes back to evidence and compare with clean replay | Serialize writes under [SQLite’s transaction model](https://www.sqlite.org/lang_transaction.html). Revisit if measured contention or restoration misses agreed targets. |
+| Canonical JSON and a static HTML brief | Keep engineering and management views consistent | Validate required facts, escaping, audience permissions and freshness before publication. |
 
-1. **Stage privately.** Validate identity, totals, cross-references and permitted output before advancing one committed snapshot pointer. A failed write can leave an older historical copy visible with its freshness warning. It cannot mix two editions.
-2. **Rebuild from retained inputs.** Preserve prior decisions, corrections and access records. If a source was lawfully removed, disclose the replay limit. A restore must respect deletions and holds.
-3. **Recheck access.** Apply workspace, account, purpose and field permissions on each view or export. Record denials without revealing restricted content. Previously downloaded copies cannot be recalled by changing a permission.
-4. **Isolate optional work.** After publication, an authorized worker could draft a cited proof request. The lab allows one attempt, a 15-second timeout and no fallback provider. Discard a proposal after 15 minutes or earlier on withdrawal, access loss or invalidation. A reviewer must verify the original source. Only an accepted source fact may enter a new assessment.
+**Publication and recovery.** Advance one current-version pointer only after staging and validating the entire edition. Never mix snapshots. Flag failed refreshes and keep expired copies historical. Recheck access for each managed retrieval, rendering or export. A downloaded static copy cannot enforce later revocation or be recalled. A restore must respect deletion and hold decisions. State explicitly when missing evidence limits replay.
 
-[Evidence sources](design-basis.md) · [Decision rules](decision-rules.md) · [Security policy](../SECURITY.md)
+**Optional assistance.** Only after publication may an authorized local worker receive the permitted excerpts. The first proposed task is an evidence request with verifiable citations. Allow one attempt, a 15-second timeout and no provider switch. Expire the draft after 15 minutes or earlier on access loss, conflicting revision or invalid evidence. Only a source fact accepted through normal intake can change a later decision. No draft can issue instructions, reorder required work or release a report.
+
+[Decision rules](decision-rules.md) · [Security policy](../SECURITY.md) · [Project overview](../README.md)

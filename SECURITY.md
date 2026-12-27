@@ -1,27 +1,34 @@
-# Security policy
+# Security and responsible reporting
 
-## Supported versions
+This public repository contains proposed assessment rules and synthetic banking exercises. It has no supported software release, hosted service or operational incident desk.
 
-This repository contains a design and synthetic scenarios. There is no supported software release, hosted assessment service or production incident channel. The controls in the [architecture](docs/architecture.md) and [verification plan](docs/verification.md) describe proposed behavior.
+## Where to report a concern
 
-## Choose the reporting route
+| Situation | Reporting route |
+| --- | --- |
+| A fictional example produces a misleading decision | [Open an issue](https://github.com/Pavankumarhaveli/zero-day-business-impact/issues/new) with invented inputs, the relevant rule and the consequence. The [contribution guide](CONTRIBUTING.md) describes a useful report. |
+| A repository file or change may expose sensitive material | Check the repository’s [security area](https://github.com/Pavankumarhaveli/zero-day-business-impact/security) for **Report a vulnerability**. If available, give the affected revision and a minimal private description. |
+| A real customer, service or organization may be affected | Contact the affected organization through its authorized incident or disclosure process. Keep operational evidence out of this project. |
 
-| Concern | Where to take it | What to include |
-| --- | --- | --- |
-| A fictional example leads to the wrong decision | [Open a public issue](https://github.com/Pavankumarhaveli/zero-day-business-impact/issues/new) | The section, invented input, expected decision and consequence. See [contributing](CONTRIBUTING.md). |
-| A disclosure could expose someone’s data, a credential or a sensitive control weakness | Use **Report a vulnerability** in the repository’s [security area](https://github.com/Pavankumarhaveli/zero-day-business-impact/security) if available. | A non-sensitive summary, affected revision and how to contact you privately. Keep private evidence out of the report. |
-| A real service is disrupted or an organization may be compromised | Use the affected organization’s authorized incident channel. | Follow its reporting procedures. The project maintainer cannot receive or manage organizational incidents. |
+If private reporting is unavailable, request a private contact method in an issue without describing the sensitive concern. GitHub documents [the reporting options](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately). Avoid attaching sensitive evidence even to an initial private report.
 
-If private reporting is unavailable, open an issue that asks only for a private contact method. Do not identify the sensitive file, system or affected party in that request. GitHub explains [how private reporting works](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).
+## If something sensitive has already been shared
 
-## If sensitive data has already been posted
+1. Stop further distribution. For an exposed credential, arrange immediate revocation or rotation with the issuer.
+2. Notify the responsible security team and contact the repository maintainer privately. Identify the location and approximate time without repeating the material.
+3. Coordinate cleanup across history, attachments, caches and forks. Deleting a file from the current branch cannot recall previous copies. See [GitHub’s guidance on sensitive data](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
 
-1. Stop sharing the material. If a credential is exposed, have the issuer revoke or rotate it immediately. Do not wait for a repository response.
-2. Notify the responsible security team and reach the maintainer privately. Identify the location and time without copying the material again.
-3. Coordinate removal and review other copies, including commit history, attachments, forks and caches. Deleting a file in a later commit cannot recall a prior download. See [GitHub’s sensitive data guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+## Boundaries for public contributions
 
-## Public examples
+Build examples from scratch. Replacing names in a genuine export can still leave identifying versions, timestamps and service relationships.
 
-Create inputs from scratch. Keep real inventories, SBOMs, supplier replies, incident reports, customer data, screenshots, reviewer records and credentials out of commits, issues, discussions, pull requests and logs. A renamed host can still reveal a deployment through package versions, locations or timestamps.
+- Keep host and tenant identifiers, live inventories, internal SBOMs, credentials, customer records, transaction references, supplier correspondence and review records out of public files.
+- Apply the same standard to attachments, screenshots, issue comments, pull requests, commit messages and logs.
+- For public incident research, cite the original publication and state its limitations. Keep illustrative walkthroughs separate from documented events.
+- Inspect the complete proposed change and its history before publication. Ignore rules cannot sanitize data already tracked by Git.
 
-Before publishing, inspect the actual diff, attachments and history. Ignore rules are a convenience for local work. They do not sanitize tracked files or previous commits.
+## Proposed controls for a future implementation
+
+The [architecture](docs/architecture.md) calls for offline assessment, authorization on each view and export, separation of supplier accounts, safe handling of untrusted text, restricted local paths and isolation of optional model outputs. It grants no privilege to change production systems.
+
+The [verification plan](docs/verification.md#additional-checks) describes how those controls would be challenged. Their effectiveness has yet to be demonstrated.
