@@ -1,17 +1,26 @@
-## Decision under review
+## Decision affected
 
-Which service decision, rule or evidence boundary changes? Include the relevant scenario IDs.
+Which service decision or reader task changes? Link the issue, section or scenario ID. For a wording-only change, identify the ambiguity it removes.
 
-## Evidence
+## Evidence and consequences
 
-- Starting case and knowledge cutoff
-- One changed fact and expected outcome
-- Unaffected control and recovery condition
-- Observed result, or why execution is pending
+| Review point | Before | Proposed |
+| --- | --- | --- |
+| Source, subject and time | | |
+| Technical decision and reason | | |
+| Business consequence or uncertainty | | |
+| Owner, clock and closure evidence | | |
 
-## Review
+Remove rows that do not apply. Identify one outcome that must stay the same and the evidence that would reverse the proposed result.
 
-- [ ] The diff and history contain only material that is safe to publish.
-- [ ] Examples are fictional. Private evidence and credentials are absent.
-- [ ] Changes to ownership, authorization, deadlines and previous decisions are explicit.
-- [ ] The proposal identifies any independent review needed and how to reverse the change.
+## Verification
+
+Describe the check actually performed. Separate expected behavior from observed behavior. For a documentation review, name the calculations, links or examples inspected.
+
+- [ ] The change and its history contain only material suitable for public review.
+- [ ] External claims have sources. Fictional inputs and untested assumptions are clearly labeled.
+- [ ] I checked related examples for conflicts and listed any independent review still needed.
+
+## Reversal
+
+Which earlier revision or decision should be restored if the assumption proves wrong?

@@ -1,24 +1,27 @@
-# Security and data handling
+# Security policy
 
-This repository currently contains a design and fictional exercises. There is no supported software release, hosted assessment service or monitored incident channel here.
+## Supported versions
 
-## Keep real evidence out of public Git
+This repository contains a design and synthetic scenarios. There is no supported software release, hosted assessment service or production incident channel. The controls in the [architecture](docs/architecture.md) and [verification plan](docs/verification.md) describe proposed behavior.
 
-Use invented products, service names, identifiers, times and observations. Do not paste or attach real inventories, SBOMs, supplier correspondence, incident records, customer data, credentials or screenshots. This applies to commits, issues, pull requests, comments and logs.
+## Choose the reporting route
 
-Create examples from scratch. Renaming a real host still leaves other potentially identifying details. Ignore rules only reduce accidental staging. Inspect the complete change and its history before publishing.
+| Concern | Where to take it | What to include |
+| --- | --- | --- |
+| A fictional example leads to the wrong decision | [Open a public issue](https://github.com/Pavankumarhaveli/zero-day-business-impact/issues/new) | The section, invented input, expected decision and consequence. See [contributing](CONTRIBUTING.md). |
+| A disclosure could expose someone’s data, a credential or a sensitive control weakness | Use **Report a vulnerability** in the repository’s [security area](https://github.com/Pavankumarhaveli/zero-day-business-impact/security) if available. | A non-sensitive summary, affected revision and how to contact you privately. Keep private evidence out of the report. |
+| A real service is disrupted or an organization may be compromised | Use the affected organization’s authorized incident channel. | Follow its reporting procedures. The project maintainer cannot receive or manage organizational incidents. |
 
-## Report a concern
+If private reporting is unavailable, open an issue that asks only for a private contact method. Do not identify the sensitive file, system or affected party in that request. GitHub explains [how private reporting works](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).
 
-For a logic error, share a minimal synthetic counterexample using the [contribution guide](CONTRIBUTING.md). Include the claim that would become unsafe and the single observation that changes it.
+## If sensitive data has already been posted
 
-For sensitive material, use the repository's private vulnerability reporting option if it is available. Otherwise, ask the maintainer for a private contact channel without describing the sensitive detail publicly. Do not place a secret in the report. If a credential was exposed, revoke it at the issuer and follow the responsible organization's incident process.
+1. Stop sharing the material. If a credential is exposed, have the issuer revoke or rotate it immediately. Do not wait for a repository response.
+2. Notify the responsible security team and reach the maintainer privately. Identify the location and time without copying the material again.
+3. Coordinate removal and review other copies, including commit history, attachments, forks and caches. Deleting a file in a later commit cannot recall a prior download. See [GitHub’s sensitive data guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
 
-## Proposed safety checks
+## Public examples
 
-- Treat evidence, embedded text and links as untrusted input. Refuse out-of-workspace paths and unsupported input sizes. Never follow an instruction in an attachment.
-- Keep the offline assessment independent of networking and model software. Recheck workspace, account and field access on every view and export.
-- Keep restricted values out of errors, caches, reports and drafts. Stop publication when the source, audience or revision cannot be verified.
-- Require separate authorization for external communication, operational changes and release. The proposed assessment has no remediation privileges.
+Create inputs from scratch. Keep real inventories, SBOMs, supplier replies, incident reports, customer data, screenshots, reviewer records and credentials out of commits, issues, discussions, pull requests and logs. A renamed host can still reveal a deployment through package versions, locations or timestamps.
 
-These are design requirements. The [verification plan](docs/verification.md) lists the evidence needed before claiming they work.
+Before publishing, inspect the actual diff, attachments and history. Ignore rules are a convenience for local work. They do not sanitize tracked files or previous commits.

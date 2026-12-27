@@ -1,49 +1,43 @@
 # Zero-Day Business Impact Engine
 
-**Can we rule out exposure for a critical service, including its recovery path?**
+When a vulnerability is disclosed, which services need action, what can be ruled out, and who owes the next piece of evidence? This project proposes an offline assessment that follows a software finding from the deployed copy to the business function that depends on it.
 
-A supplier says its hosted product is unaffected. The primary payroll processor runs a corrected version. The recovery worker runs a different build, and nobody has verified its active settings. Which conclusion can the service owner defend?
+**Status · Design review.** The worked examples use fictional data. There is no executable release, live integration or measured performance result.
 
-[Follow the payroll case](examples/payroll.md) · [Architecture](docs/architecture.md) · [Decision rules](docs/decision-rules.md) · [Verification plan](docs/verification.md)
+## A payroll deadline changes the decision
 
-> **Design preview · Synthetic data only.** This repository contains a proposed offline assessment method and worked examples. The rules are under review. There is no runnable engine or measured test result yet.
+At 08:18, Operations disables archive import on the payroll recovery worker. That removes a condition required by the advisory. It also disables the function the backup needs to process payroll.
 
-## One change that matters
+| Question at 08:18 UTC | Decision the evidence supports |
+| --- | --- |
+| Does the advisory apply now? | Excluded on both known payroll paths. The recovery setting is verified only until 09:00. |
+| Is the underlying issue closed? | No. The affected build remains deployed. Operations owns the correction. |
+| Can the business rely on the backup? | Readiness is unproven. A full rerun would need to start by 08:30 to meet the fictional 09:15 cutoff. |
+| Have customers missed payments? | Unknown. No transaction or reconciliation evidence has been supplied. |
 
-At 08:07, an operator verifies that the recovery worker has archive import enabled. Only that fact changes.
+The technical review is due at **09:07**, which is **37 minutes after** the latest modeled start. The service owner needs a continuity decision while the security team still has time on its clock.
 
-| Question | At 08:00 | At 08:07 |
-| --- | --- | --- |
-| Primary payroll processor | Excluded by version | Excluded by version |
-| Recovery worker | Effective setting unknown | Affected |
-| Payroll service | Unresolved | Affected through recovery |
-| Next action | Operations verifies the setting | Operations starts urgent correction |
-| Independent notices service | Excluded by version | Excluded by version |
-| Payment failures or customer harm | No evidence supplied | No evidence supplied |
+**[Read the decision brief and calculation](examples/payroll-brief.md)** · [Check the evidence](examples/payroll.md) · [Challenge a supplier’s assurance](examples/supplier-review.md)
 
-The recovery path changes the technical decision. Declaring an outage would require separate evidence. The [worked case](examples/payroll.md) shows what happens when a temporary mitigation expires.
+## Where this fits
 
-## What the design asks of the evidence
+Assessment starts with a reviewed disclosure, including a local bulletin before a CVE identifier is available. The assessment asks whether its conditions hold for a specific service. Discovery of a new vulnerability, confirmation of exploitation and decisions to switch systems remain outside scope.
 
-- **Identify the running copy.** Match a software bill of materials (SBOM) to a specific deployed artifact. Keep host inventory, bundled libraries and observed worker settings separate.
-- **Check the supplier's scope.** Compare the affected product, release, account, region, operating model and validity window with the supplier's statement.
-- **Explain the business decision.** Trace the copy to a business function. Show which paths were assessed, what remains unknown, who owns the next action and when it is due.
-- **Preserve what was known.** Keep the original assessment when late evidence changes a reconstruction. Count shared exposures once and report service coverage separately.
+An inventory can identify a candidate package. A software bill of materials (SBOM) can describe a build. A supplier can explain its product assessment. To defend a service decision, a reviewer also needs the running build, effective settings, coverage of live and recovery paths, and the limits of each assertion.
 
-## Two operating modes
-
-**Core** is designed to assess local evidence without a network, model, provider key or external service. Every required decision and action belongs here.
-
-**Assisted** is optional. A model could draft an evidence request with citations after Core has published a decision. A wrong answer, a timeout or a disconnected provider must leave the decision and work queue unchanged.
+The proposed offline **Core** would produce the decision, open questions and work list without a model. An optional AI assistant could draft a request for missing evidence and cite its sources. Whether the assistant is helpful, wrong or offline, the decision and deadlines must stay the same.
 
 ## Review the design
 
-| If you want to… | Start here |
-| --- | --- |
-| Trace a supplier claim to an operational decision | [Payroll evidence and action ledger](examples/payroll.md) |
-| Review the inputs, architecture and trust boundaries | [Architecture and evidence contracts](docs/architecture.md) |
-| Challenge an exclusion or a deadline | [Decision rules and lab policy](docs/decision-rules.md) |
-| Check how the design could fail | [Verification plan](docs/verification.md) |
-| Propose a counterexample safely | [Contributing](CONTRIBUTING.md) and [security guidance](SECURITY.md) |
+| Reader | Question | Start with |
+| --- | --- | --- |
+| CISO | Which critical function needs a decision, and what harm is known? | [Service brief](examples/payroll-brief.md) |
+| Senior manager | How much decision time remains if throughput drops? | [Cutoff calculation](examples/payroll-brief.md#the-decision-window) |
+| Program manager | Which owner owes evidence, and what closes each action? | [Work ledger](examples/payroll.md#work-ledger) |
+| Domain owner | When can an exclusion be defended or withdrawn? | [Decision rules](docs/decision-rules.md) |
+| Technical architect | What happens when inventory, identity or publication fails? | [Architecture](docs/architecture.md) |
+| Independent reviewer | Which assumptions come from existing tools, and how could this design fail? | [Research and scope](docs/design-basis.md) · [Verification plan](docs/verification.md) |
 
-The first implementation milestone is a repeatable offline assessment of three deployments across two services. It must preserve earlier evidence, show incomplete coverage and reproduce the same decisions after a rebuild. Connectors, AI assistance and distribution are separate milestones.
+The first engineering milestone would replay one disclosure across three deployments and two services. It must reproduce an earlier decision, incorporate a late observation without rewriting history and show how a missing service path can invalidate an exclusion.
+
+[Propose a counterexample](CONTRIBUTING.md) · [Report a sensitive concern](SECURITY.md)
